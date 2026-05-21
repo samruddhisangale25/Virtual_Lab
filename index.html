@@ -1,0 +1,1651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virtual Lab – Jacobian Matrix | PCCOE</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #1a2530);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .pcce-logo-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-right: 25px;
+            border-right: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .pcce-logo-img {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            border-radius: 8px;
+            background-color: white;
+            padding: 5px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .pcce-logo-text { display: flex; flex-direction: column; }
+        .pcce-logo-text .main { font-size: 20px; font-weight: 700; color: #fff; line-height: 1.2; }
+        .pcce-logo-text .sub  { font-size: 12px; color: #ecf0f1; opacity: 0.9; margin-top: 2px; }
+
+        .virtual-labs-logo { display: flex; align-items: center; gap: 15px; }
+        .virtual-labs-logo i { font-size: 32px; color: #3498db; }
+        .virtual-labs-logo h1 { font-size: 26px; font-weight: 600; }
+        .virtual-labs-logo span { color: #3498db; }
+
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .user-info i { font-size: 20px; color: #3498db; }
+
+        .main-content {
+            display: flex;
+            margin-top: 30px;
+            gap: 30px;
+        }
+
+        .sidebar {
+            flex: 0 0 260px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            padding: 20px 0;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h3 {
+            padding: 0 20px 15px;
+            color: #2c3e50;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .nav-menu { list-style: none; }
+
+        .nav-item {
+            padding: 12px 25px;
+            border-left: 4px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+
+        .nav-item:hover { background-color: #f8f9fa; border-left-color: #3498db; }
+        .nav-item.active { background-color: #f0f7ff; border-left-color: #3498db; color: #3498db; font-weight: 500; }
+        .nav-item i { width: 18px; text-align: center; font-size: 13px; }
+
+        .content {
+            flex: 1;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+            padding: 30px;
+            min-height: 600px;
+        }
+
+        .content-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breadcrumb { font-size: 13px; color: #7f8c8d; margin-bottom: 6px; }
+        .breadcrumb a { color: #3498db; text-decoration: none; }
+        .content-header h2 { font-size: 26px; color: #2c3e50; font-weight: 600; }
+        .content-header p  { color: #7f8c8d; margin-top: 4px; font-size: 14px; }
+
+        .aim-sections {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 16px;
+            margin-bottom: 36px;
+        }
+
+        .section-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 18px 14px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .section-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            border-color: #3498db;
+        }
+
+        .section-card.active {
+            background-color: #e8f4fc;
+            border-color: #3498db;
+        }
+
+        .section-card i { font-size: 28px; color: #3498db; margin-bottom: 10px; display: block; }
+        .section-card h3 { font-size: 14px; margin-bottom: 5px; color: #2c3e50; }
+        .section-card p  { font-size: 11px; color: #7f8c8d; }
+
+        .section-panel { display: none; }
+        .section-panel.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+        .panel-title {
+            font-size: 20px;
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title i { color: #3498db; }
+
+        p.desc { font-size: 14.5px; color: #444; line-height: 1.75; margin-bottom: 14px; }
+
+        .obj-list { list-style: none; margin: 14px 0; }
+        .obj-list li {
+            padding: 10px 14px;
+            border-left: 4px solid #3498db;
+            background: #f0f7ff;
+            margin-bottom: 10px;
+            border-radius: 0 6px 6px 0;
+            font-size: 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        .obj-list li i { color: #3498db; margin-top: 2px; flex-shrink: 0; }
+
+        .theory-block { margin-bottom: 24px; }
+        .theory-block h3 { font-size: 16px; color: #2c3e50; margin-bottom: 10px; font-weight: 600; }
+
+        .math-box {
+            background: #1e2a38;
+            color: #f8c94e;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            padding: 18px 22px;
+            border-radius: 8px;
+            margin: 14px 0;
+            overflow-x: auto;
+            line-height: 2;
+        }
+
+        .highlight-box {
+            background: #fff8e6;
+            border: 1px solid #f5c842;
+            border-radius: 8px;
+            padding: 14px 18px;
+            margin: 14px 0;
+            font-size: 14px;
+        }
+
+        .highlight-box strong { color: #b8860b; }
+
+        .quiz-question {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px 22px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+        }
+
+        .quiz-question h4 { font-size: 15px; color: #2c3e50; margin-bottom: 14px; }
+
+        .quiz-options { list-style: none; }
+        .quiz-options li { margin-bottom: 10px; }
+
+        .quiz-options label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1px solid #dce3ea;
+            background: white;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .quiz-options label:hover { background: #f0f7ff; border-color: #3498db; }
+        .quiz-options input[type="radio"] { accent-color: #3498db; }
+
+        .quiz-result {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .quiz-result.correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .quiz-result.wrong   { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .btn:hover { background: linear-gradient(to right, #2980b9, #1e6fa0); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(52,152,219,0.35); }
+        .btn-green { background: linear-gradient(to right, #27ae60, #1e8449); }
+        .btn-green:hover { background: linear-gradient(to right, #1e8449, #176137); }
+
+        .sim-box {
+            background: #f0f7ff;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            padding: 26px;
+            margin-bottom: 24px;
+        }
+
+        .sim-box h3 { font-size: 16px; color: #2c3e50; margin-bottom: 18px; font-weight: 600; }
+
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 13px; font-weight: 600; color: #2c3e50; margin-bottom: 6px; }
+
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #cdd5df;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: white;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.12);
+        }
+
+        .input-group textarea { resize: vertical; min-height: 90px; }
+
+        .fn-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .sim-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+
+        .result-box {
+            background: #1e2a38;
+            border-radius: 10px;
+            padding: 24px;
+            margin-top: 22px;
+            display: none;
+        }
+
+        .result-box h4 { color: #3498db; font-size: 15px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; }
+
+        .matrix-table { border-collapse: collapse; width: 100%; margin-bottom: 16px; }
+
+        .matrix-table td {
+            padding: 10px 18px;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-size: 15px;
+            color: #f8c94e;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .matrix-table tr:nth-child(odd) td { background: rgba(255,255,255,0.04); }
+
+        .det-display {
+            background: rgba(52,152,219,0.15);
+            border: 1px solid rgba(52,152,219,0.4);
+            border-radius: 8px;
+            padding: 14px 18px;
+            font-family: 'Courier New', monospace;
+            color: #7ecef4;
+            font-size: 15px;
+            margin-top: 12px;
+        }
+
+        .steps-box { margin-top: 16px; }
+
+        .step-item {
+            background: rgba(255,255,255,0.05);
+            border-left: 3px solid #3498db;
+            padding: 10px 16px;
+            margin-bottom: 10px;
+            border-radius: 0 6px 6px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #a8c8e8;
+        }
+
+        .step-item .step-label { color: #3498db; font-weight: bold; font-size: 11px; text-transform: uppercase; display: block; margin-bottom: 4px; }
+
+        .presets { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+
+        .preset-btn {
+            background: white;
+            border: 1.5px solid #3498db;
+            color: #3498db;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .preset-btn:hover { background: #3498db; color: white; }
+
+        .ref-item {
+            display: flex;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        .ref-num {
+            background: #3498db;
+            color: white;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 12px; font-weight: 700;
+            flex-shrink: 0; margin-top: 2px;
+        }
+
+        .ref-item a { color: #3498db; text-decoration: none; }
+        .ref-item a:hover { text-decoration: underline; }
+
+        .contributors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 22px;
+            margin-top: 10px;
+        }
+
+        .contributor-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 24px 20px;
+            text-align: center;
+            border: 2px solid #eee;
+            transition: all 0.3s;
+        }
+
+        .contributor-card:hover { border-color: #3498db; transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+
+        .contributor-avatar {
+            width: 68px; height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #1a6fa0);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 14px;
+            font-size: 26px; color: white;
+            font-weight: 700;
+        }
+
+        .contributor-card h4 { font-size: 15px; color: #2c3e50; margin-bottom: 4px; font-weight: 600; }
+        .contributor-card .prn { font-size: 12px; color: #7f8c8d; font-family: 'Courier New', monospace; margin-bottom: 8px; }
+        .contributor-card .role { font-size: 12px; background: #e8f4fc; color: #2980b9; padding: 3px 10px; border-radius: 12px; display: inline-block; }
+
+        .guide-card {
+            background: linear-gradient(135deg, #2c3e50, #1a2530);
+            border-radius: 10px;
+            padding: 24px 20px;
+            text-align: center;
+            color: white;
+            border: 2px solid rgba(52,152,219,0.4);
+        }
+
+        .guide-card .guide-avatar {
+            width: 68px; height: 68px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 14px;
+            font-size: 26px; color: white;
+        }
+
+        .guide-card h4 { font-size: 15px; margin-bottom: 4px; }
+        .guide-card .role { font-size: 12px; color: #f8c94e; }
+
+        .score-box {
+            background: linear-gradient(135deg, #27ae60, #1e8449);
+            color: white;
+            border-radius: 10px;
+            padding: 20px 24px;
+            text-align: center;
+            margin-top: 22px;
+            display: none;
+        }
+
+        .score-box h3 { font-size: 24px; margin-bottom: 4px; }
+        .score-box p  { font-size: 14px; opacity: 0.9; }
+
+        /* ══════════ FEEDBACK STYLES ══════════ */
+        .feedback-intro {
+            background: linear-gradient(135deg, #f0f7ff, #e8f4fc);
+            border: 1px solid #bee3f8;
+            border-radius: 10px;
+            padding: 20px 22px;
+            margin-bottom: 26px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .feedback-intro-icon {
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px; color: white;
+            flex-shrink: 0;
+        }
+
+        .feedback-intro-text h4 { font-size: 15px; color: #2c3e50; font-weight: 600; margin-bottom: 4px; }
+        .feedback-intro-text p  { font-size: 13px; color: #5d7a8a; margin: 0; }
+
+        .rating-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            border: 1px solid #eaecef;
+        }
+
+        .rating-section h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rating-section h4 i { color: #3498db; font-size: 13px; }
+
+        /* Star Rating – reverse-order trick */
+        .star-group {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .star-group input[type="radio"] { display: none; }
+
+        .star-group label {
+            font-size: 30px;
+            color: #d0d8e0;
+            cursor: pointer;
+            transition: color 0.15s, transform 0.15s;
+            line-height: 1;
+        }
+
+        .star-group label:hover,
+        .star-group label:hover ~ label,
+        .star-group input[type="radio"]:checked ~ label,
+        .star-group input[type="radio"]:checked + label { color: #f39c12; }
+
+        .star-group label:hover { transform: scale(1.15); }
+
+        .star-hint { font-size: 12px; color: #95a5a6; margin-top: 4px; }
+
+        /* Checkbox group */
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 10px 14px;
+            border-radius: 6px;
+            border: 1.5px solid #dce3ea;
+            background: white;
+            font-size: 13.5px;
+            color: #2c3e50;
+            transition: all 0.2s;
+        }
+
+        .checkbox-group label:hover { background: #f0f7ff; border-color: #3498db; }
+        .checkbox-group input[type="checkbox"] { accent-color: #3498db; width: 15px; height: 15px; flex-shrink: 0; }
+
+        /* Pill buttons */
+        .difficulty-pills { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+
+        .diff-pill {
+            padding: 7px 18px;
+            border-radius: 20px;
+            border: 1.5px solid #cdd5df;
+            background: white;
+            font-size: 13px;
+            cursor: pointer;
+            color: #555;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .diff-pill:hover { border-color: #3498db; color: #3498db; }
+        .diff-pill.selected-pill { background: #3498db; color: white; border-color: #3498db; }
+
+        /* Success state */
+        .feedback-success {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .feedback-success .success-icon {
+            width: 76px; height: 76px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #27ae60, #1e8449);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 34px; color: white;
+            box-shadow: 0 8px 20px rgba(39,174,96,0.3);
+        }
+
+        .feedback-success h3 { font-size: 22px; color: #2c3e50; margin-bottom: 10px; }
+        .feedback-success p  { font-size: 14px; color: #7f8c8d; max-width: 380px; margin: 0 auto 20px; }
+
+        .feedback-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 16px;
+        }
+
+        .feedback-tag {
+            background: #e8f4fc;
+            color: #2980b9;
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+
+        /* Stats bar */
+        .feedback-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 14px;
+            margin-top: 22px;
+            padding-top: 22px;
+            border-top: 1px solid #eee;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 16px 12px;
+            text-align: center;
+            border: 1px solid #eaecef;
+        }
+
+        .stat-card .stat-num { font-size: 26px; font-weight: 700; color: #3498db; display: block; }
+        .stat-card .stat-label { font-size: 12px; color: #7f8c8d; margin-top: 3px; }
+
+        /* Error box */
+        #fb-error {
+            display: none;
+            margin-top: 14px;
+            padding: 12px 16px;
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        footer {
+            margin-top: 40px;
+            padding: 20px 0;
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            background: white;
+        }
+
+        .footer-logo { font-weight: bold; color: #2c3e50; }
+
+        /* ══════════ RESPONSIVE ══════════ */
+        @media (max-width: 992px) {
+            .main-content { flex-direction: column; }
+            .sidebar { width: 100%; position: static; }
+            .fn-row { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            .header-container { flex-direction: column; gap: 16px; text-align: center; }
+            .logo-section { flex-direction: column; gap: 16px; width: 100%; }
+            .pcce-logo-container { border-right: none; padding-right: 0; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 16px; justify-content: center; width: 100%; }
+            .virtual-labs-logo { justify-content: center; }
+            .aim-sections { grid-template-columns: repeat(2, 1fr); }
+            .contributors-grid { grid-template-columns: 1fr; }
+            .checkbox-group { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .aim-sections { grid-template-columns: 1fr; }
+            .content { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ HEADER ═══════════════════════════════ -->
+<header>
+    <div class="container header-container">
+        <div class="logo-section">
+            <div class="pcce-logo-container">
+                <img src="https://raw.githubusercontent.com/dineshkute90/virtual_lab_LAUC/main/pccoe.png"
+                     alt="PCCOE Logo" class="pcce-logo-img"
+                     onerror="this.onerror=null;this.src='https://placehold.co/60x60/2c3e50/ffffff?text=PC';">
+                <div class="pcce-logo-text">
+                    <div class="main">APPLIED SCIENCES &amp; HUMANITIES</div>
+                    <div class="sub">Pimpri Chinchwad College of Engineering</div>
+                </div>
+            </div>
+            <div class="virtual-labs-logo">
+                <i class="fas fa-flask"></i>
+                <h1>Virtual <span>Labs</span></h1>
+            </div>
+        </div>
+        <div class="user-info">
+            <i class="fas fa-user-circle"></i>
+            <span>Welcome, Student</span>
+        </div>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════ BODY ═══════════════════════════════ -->
+<div class="container main-content">
+
+    <!-- ── SIDEBAR ── -->
+    <aside class="sidebar">
+        <h3><i class="fas fa-list" style="margin-right:8px;color:#3498db;"></i>Experiments</h3>
+        <ul class="nav-menu">
+            <li class="nav-item active" onclick="switchSection('aim', this)"><i class="fas fa-bullseye"></i> Aim</li>
+            <li class="nav-item" onclick="switchSection('theory', this)"><i class="fas fa-book"></i> Theory</li>
+            <li class="nav-item" onclick="switchSection('pretest', this)"><i class="fas fa-question-circle"></i> Pretest</li>
+            <li class="nav-item" onclick="switchSection('simulation', this)"><i class="fas fa-desktop"></i> Simulation</li>
+            <li class="nav-item" onclick="switchSection('posttest', this)"><i class="fas fa-clipboard-check"></i> Posttest</li>
+            <li class="nav-item" onclick="switchSection('references', this)"><i class="fas fa-book-open"></i> References</li>
+            <li class="nav-item" onclick="switchSection('contributors', this)"><i class="fas fa-users"></i> Contributors</li>
+            <li class="nav-item" onclick="switchSection('feedback', this)"><i class="fas fa-comment-dots"></i> Feedback</li>
+        </ul>
+    </aside>
+
+    <!-- ── MAIN CONTENT ── -->
+    <main class="content">
+        <div class="content-header">
+            <div class="breadcrumb">
+                <a href="#">Home</a> &rsaquo; <a href="#">Applied Sciences &amp; Humanities</a> &rsaquo; Jacobian Matrix
+            </div>
+            <h2>Virtual Laboratory on Jacobian Matrix Computation</h2>
+            <p>Multivariate Calculus &nbsp;|&nbsp; Semester II &nbsp;|&nbsp; Academic Year 2025–26</p>
+        </div>
+
+        <!-- ── SECTION CARDS ── -->
+        <div class="aim-sections">
+            <div class="section-card active" id="card-aim" onclick="switchSection('aim', null, this)">
+                <i class="fas fa-bullseye"></i><h3>Aim</h3><p>Objective of the experiment</p>
+            </div>
+            <div class="section-card" id="card-theory" onclick="switchSection('theory', null, this)">
+                <i class="fas fa-book"></i><h3>Theory</h3><p>Background concepts</p>
+            </div>
+            <div class="section-card" id="card-pretest" onclick="switchSection('pretest', null, this)">
+                <i class="fas fa-question-circle"></i><h3>Pretest</h3><p>Pre-experiment assessment</p>
+            </div>
+            <div class="section-card" id="card-simulation" onclick="switchSection('simulation', null, this)">
+                <i class="fas fa-desktop"></i><h3>Simulation</h3><p>Interactive simulation</p>
+            </div>
+            <div class="section-card" id="card-posttest" onclick="switchSection('posttest', null, this)">
+                <i class="fas fa-clipboard-check"></i><h3>Posttest</h3><p>Post-experiment assessment</p>
+            </div>
+            <div class="section-card" id="card-references" onclick="switchSection('references', null, this)">
+                <i class="fas fa-book-open"></i><h3>References</h3><p>Further reading</p>
+            </div>
+            <div class="section-card" id="card-contributors" onclick="switchSection('contributors', null, this)">
+                <i class="fas fa-users"></i><h3>Contributors</h3><p>People involved</p>
+            </div>
+            <div class="section-card" id="card-feedback" onclick="switchSection('feedback', null, this)">
+                <i class="fas fa-comment-dots"></i><h3>Feedback</h3><p>Share your experience</p>
+            </div>
+        </div>
+
+        <!-- ════════════════ AIM ════════════════ -->
+        <div class="section-panel active" id="panel-aim">
+            <div class="panel-title"><i class="fas fa-bullseye"></i> Aim</div>
+            <p class="desc">
+                The aim of this virtual laboratory experiment is to understand, compute, and visualize the
+                <strong>Jacobian Matrix</strong> and its determinant for a system of multivariable functions.
+                Students will be able to explore the concept of partial differentiation and coordinate
+                transformations through an interactive and user-friendly simulation.
+            </p>
+            <ul class="obj-list">
+                <li><i class="fas fa-check-circle"></i> To understand the concept of Jacobian matrices and their significance in multivariable calculus.</li>
+                <li><i class="fas fa-check-circle"></i> To study the process of computing first-order partial derivatives.</li>
+                <li><i class="fas fa-check-circle"></i> To construct the Jacobian matrix from a given system of functions.</li>
+                <li><i class="fas fa-check-circle"></i> To compute and interpret the Jacobian determinant.</li>
+                <li><i class="fas fa-check-circle"></i> To automate Jacobian computation using an interactive web-based platform.</li>
+                <li><i class="fas fa-check-circle"></i> To improve conceptual understanding through step-by-step virtual experimentation.</li>
+                <li><i class="fas fa-check-circle"></i> To integrate mathematical learning with modern web technologies.</li>
+            </ul>
+            <div class="highlight-box">
+                <strong>&#128218; Subject:</strong> Multivariate Calculus &nbsp;|&nbsp;
+                <strong>&#128197; Academic Year:</strong> 2025–26 &nbsp;|&nbsp;
+                <strong>&#128196; Semester:</strong> II
+            </div>
+        </div>
+
+        <!-- ════════════════ THEORY ════════════════ -->
+        <div class="section-panel" id="panel-theory">
+            <div class="panel-title"><i class="fas fa-book"></i> Theory</div>
+            <div class="theory-block">
+                <h3>1. What is the Jacobian Matrix?</h3>
+                <p class="desc">
+                    The <strong>Jacobian matrix</strong> is a matrix of all first-order partial derivatives of a
+                    vector-valued function. Given a function <em>F : &#8477;<sup>n</sup> → &#8477;<sup>m</sup></em>,
+                    the Jacobian describes how the output changes with respect to each input variable. It plays a
+                    fundamental role in multivariable calculus, coordinate transformations, robotics, machine
+                    learning, and engineering optimization.
+                </p>
+            </div>
+            <div class="theory-block">
+                <h3>2. Mathematical Definition</h3>
+                <p class="desc">For a system of <em>m</em> functions in <em>n</em> variables:</p>
+                <div class="math-box">
+F = [f₁(x₁, x₂, ..., xₙ),  f₂(x₁, x₂, ..., xₙ), ..., fₘ(x₁, x₂, ..., xₙ)]
+
+The Jacobian matrix J is defined as:
+
+       ┌  ∂f₁/∂x₁   ∂f₁/∂x₂  ...  ∂f₁/∂xₙ  ┐
+       │  ∂f₂/∂x₁   ∂f₂/∂x₂  ...  ∂f₂/∂xₙ  │
+J  =   │     ⋮           ⋮     ⋱       ⋮     │
+       └  ∂fₘ/∂x₁   ∂fₘ/∂x₂  ...  ∂fₘ/∂xₙ  ┘
+
+Each entry J[i][j] = ∂fᵢ / ∂xⱼ</div>
+            </div>
+            <div class="theory-block">
+                <h3>3. Example</h3>
+                <p class="desc">Let f₁(x, y) = x·y and f₂(x, y) = x² + y. The Jacobian is computed as:</p>
+                <div class="math-box">
+∂f₁/∂x = y       ∂f₁/∂y = x
+∂f₂/∂x = 2x      ∂f₂/∂y = 1
+
+       ┌  y   x  ┐
+J  =   │         │
+       └  2x  1  ┘
+
+det(J) = (y)(1) - (x)(2x) = y - 2x²</div>
+            </div>
+            <div class="theory-block">
+                <h3>4. Significance of the Jacobian Determinant</h3>
+                <ul class="obj-list">
+                    <li><i class="fas fa-info-circle"></i> <strong>det(J) &gt; 0</strong> — Transformation preserves orientation and area scaling is positive.</li>
+                    <li><i class="fas fa-info-circle"></i> <strong>det(J) &lt; 0</strong> — Transformation reverses orientation.</li>
+                    <li><i class="fas fa-info-circle"></i> <strong>det(J) = 0</strong> — The transformation is singular; the Jacobian is not invertible at that point.</li>
+                    <li><i class="fas fa-info-circle"></i> |det(J)| represents the local scaling factor of area (2D) or volume (3D) under the transformation.</li>
+                </ul>
+            </div>
+            <div class="theory-block">
+                <h3>5. Applications</h3>
+                <p class="desc">The Jacobian matrix is used across many domains:</p>
+                <ul class="obj-list">
+                    <li><i class="fas fa-cogs"></i> <strong>Robotics:</strong> Relates joint velocities to end-effector velocities in robot arms.</li>
+                    <li><i class="fas fa-chart-line"></i> <strong>Machine Learning:</strong> Used in backpropagation and gradient-based optimization.</li>
+                    <li><i class="fas fa-globe"></i> <strong>Coordinate Transformation:</strong> Converting between Cartesian, polar, spherical, and cylindrical coordinates.</li>
+                    <li><i class="fas fa-calculator"></i> <strong>Numerical Methods:</strong> Newton–Raphson method for solving systems of nonlinear equations.</li>
+                </ul>
+            </div>
+            <div class="highlight-box">
+                <strong>&#128161; Key Insight:</strong> The Jacobian generalizes the concept of the derivative to functions of multiple variables.
+                Just as the single-variable derivative f'(x) gives the rate of change of f at a point,
+                the Jacobian gives all directional rates of change simultaneously.
+            </div>
+        </div>
+
+        <!-- ════════════════ PRETEST ════════════════ -->
+        <div class="section-panel" id="panel-pretest">
+            <div class="panel-title"><i class="fas fa-question-circle"></i> Pretest</div>
+            <p class="desc">Answer the following questions before starting the simulation. This tests your prior knowledge of the concepts involved.</p>
+            <div class="quiz-question">
+                <h4>Q1. What does the Jacobian matrix consist of?</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="pre_q1" value="a"> Second-order partial derivatives</label></li>
+                    <li><label><input type="radio" name="pre_q1" value="b"> First-order partial derivatives</label></li>
+                    <li><label><input type="radio" name="pre_q1" value="c"> Ordinary derivatives</label></li>
+                    <li><label><input type="radio" name="pre_q1" value="d"> Integral values of the function</label></li>
+                </ul>
+                <div class="quiz-result" id="pre_r1"></div>
+            </div>
+            <div class="quiz-question">
+                <h4>Q2. If f(x, y) = x² + xy, what is ∂f/∂y?</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="pre_q2" value="a"> 2x</label></li>
+                    <li><label><input type="radio" name="pre_q2" value="b"> x + y</label></li>
+                    <li><label><input type="radio" name="pre_q2" value="c"> x</label></li>
+                    <li><label><input type="radio" name="pre_q2" value="d"> 2x + y</label></li>
+                </ul>
+                <div class="quiz-result" id="pre_r2"></div>
+            </div>
+            <div class="quiz-question">
+                <h4>Q3. What does det(J) = 0 indicate?</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="pre_q3" value="a"> The transformation is one-to-one</label></li>
+                    <li><label><input type="radio" name="pre_q3" value="b"> The transformation has a unique inverse</label></li>
+                    <li><label><input type="radio" name="pre_q3" value="c"> The transformation is singular and not locally invertible</label></li>
+                    <li><label><input type="radio" name="pre_q3" value="d"> The Jacobian matrix is an identity matrix</label></li>
+                </ul>
+                <div class="quiz-result" id="pre_r3"></div>
+            </div>
+            <div class="quiz-question">
+                <h4>Q4. For f₁ = xy and f₂ = x² + y, the Jacobian matrix J is:</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="pre_q4" value="a"> [[y, x], [2x, 1]]</label></li>
+                    <li><label><input type="radio" name="pre_q4" value="b"> [[x, y], [1, 2x]]</label></li>
+                    <li><label><input type="radio" name="pre_q4" value="c"> [[2x, 1], [y, x]]</label></li>
+                    <li><label><input type="radio" name="pre_q4" value="d"> [[xy, x²], [y, 1]]</label></li>
+                </ul>
+                <div class="quiz-result" id="pre_r4"></div>
+            </div>
+            <div class="quiz-question">
+                <h4>Q5. The Jacobian matrix of a function F: ℝ² → ℝ² has dimensions:</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="pre_q5" value="a"> 1 × 2</label></li>
+                    <li><label><input type="radio" name="pre_q5" value="b"> 2 × 1</label></li>
+                    <li><label><input type="radio" name="pre_q5" value="c"> 2 × 2</label></li>
+                    <li><label><input type="radio" name="pre_q5" value="d"> 1 × 1</label></li>
+                </ul>
+                <div class="quiz-result" id="pre_r5"></div>
+            </div>
+            <button class="btn" onclick="submitQuiz('pre')"><i class="fas fa-paper-plane"></i> Submit Pretest</button>
+            <div class="score-box" id="pre_score"></div>
+        </div>
+
+        <!-- ════════════════ SIMULATION ════════════════ -->
+        <div class="section-panel" id="panel-simulation">
+            <div class="panel-title"><i class="fas fa-desktop"></i> Simulation</div>
+            <p class="desc">Enter your functions and variables below. The simulator will compute the Jacobian matrix, its determinant, and show step-by-step partial derivatives.</p>
+            <div class="sim-box">
+                <h3><i class="fas fa-sliders-h" style="margin-right:8px;color:#3498db;"></i>Quick Presets</h3>
+                <div class="presets">
+                    <button class="preset-btn" onclick="loadPreset('basic')">f₁=xy, f₂=x²+y</button>
+                    <button class="preset-btn" onclick="loadPreset('polar')">Polar (x=r·cos θ)</button>
+                    <button class="preset-btn" onclick="loadPreset('linear')">Linear Transform</button>
+                    <button class="preset-btn" onclick="loadPreset('trig')">Trigonometric</button>
+                    <button class="preset-btn" onclick="loadPreset('cubic')">Cubic Functions</button>
+                </div>
+                <h3><i class="fas fa-edit" style="margin-right:8px;color:#3498db;"></i>Enter Functions</h3>
+                <div class="input-group">
+                    <label>Number of Functions / Variables</label>
+                    <select id="fn-count" onchange="buildInputs()">
+                        <option value="2">2 Functions, 2 Variables (2×2)</option>
+                        <option value="3">3 Functions, 3 Variables (3×3)</option>
+                    </select>
+                </div>
+                <div id="fn-inputs"></div>
+                <div class="input-group" style="margin-top:14px;">
+                    <label>Variables (comma-separated, e.g. x,y or x,y,z)</label>
+                    <input type="text" id="variables" value="x,y" placeholder="x,y">
+                </div>
+                <div class="sim-actions">
+                    <button class="btn" onclick="computeJacobian()"><i class="fas fa-calculator"></i> Compute Jacobian</button>
+                    <button class="btn" style="background:linear-gradient(to right,#7f8c8d,#6c757d);" onclick="clearAll()"><i class="fas fa-redo"></i> Clear</button>
+                </div>
+            </div>
+            <div class="result-box" id="result-box">
+                <h4><i class="fas fa-table" style="margin-right:8px;"></i> Jacobian Matrix</h4>
+                <div id="jacobian-matrix"></div>
+                <h4 style="margin-top:20px;"><i class="fas fa-list-ol" style="margin-right:8px;"></i> Step-by-Step Partial Derivatives</h4>
+                <div class="steps-box" id="steps-box"></div>
+                <div class="det-display" id="det-display"></div>
+            </div>
+        </div>
+
+        <!-- ════════════════ POSTTEST ════════════════ -->
+        <div class="section-panel" id="panel-posttest">
+            <div class="panel-title"><i class="fas fa-clipboard-check"></i> Posttest</div>
+            <p class="desc">Now that you have completed the simulation, answer the following questions to assess what you have learned.</p>
+            <div class="quiz-question">
+                <h4>Q1. If f₁ = x²y and f₂ = xy², what is ∂f₁/∂x?</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="post_q1" value="a"> y</label></li>
+                    <li><label><input type="radio" name="post_q1" value="b"> 2xy</label></li>
+                    <li><label><input type="radio" name="post_q1" value="c"> x²</label></li>
+                    <li><label><input type="radio" name="post_q1" value="d"> 2x</label></li>
+                </ul>
+                <div class="quiz-result" id="post_r1"></div>
+            </div>
+            <div class="quiz-question">
+                <h4>Q2. For the polar transformation x = r·cos(θ), y = r·sin(θ), det(J) equals:</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="post_q2" value="a"> r²</label></li>
+                    <li><label><input type="radio" name="post_q2" value="b"> 1</label></li>
+                    <li><label><input type="radio" name="post_q2" value="c"> r</label></li>
+                    <li><label><input type="radio" name="post_q2" value="d"> cos(θ) + sin(θ)</label></li>
+                </ul>
+                <div class="quiz-result" id="post_r2"></div>
+            </div>
+            <div class="quiz-question">
+                <h4>Q3. A Jacobian determinant of –3 means:</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="post_q3" value="a"> The transformation is undefined</label></li>
+                    <li><label><input type="radio" name="post_q3" value="b"> Area is scaled by 3 and orientation is reversed</label></li>
+                    <li><label><input type="radio" name="post_q3" value="c"> Area is scaled by –3</label></li>
+                    <li><label><input type="radio" name="post_q3" value="d"> The matrix is not square</label></li>
+                </ul>
+                <div class="quiz-result" id="post_r3"></div>
+            </div>
+            <div class="quiz-question">
+                <h4>Q4. For f₁ = e^x · sin(y), ∂f₁/∂y is:</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="post_q4" value="a"> e^x · cos(y)</label></li>
+                    <li><label><input type="radio" name="post_q4" value="b"> e^x · sin(y)</label></li>
+                    <li><label><input type="radio" name="post_q4" value="c"> sin(y)</label></li>
+                    <li><label><input type="radio" name="post_q4" value="d"> cos(y)</label></li>
+                </ul>
+                <div class="quiz-result" id="post_r4"></div>
+            </div>
+            <div class="quiz-question">
+                <h4>Q5. In which field is the Jacobian matrix NOT directly used?</h4>
+                <ul class="quiz-options">
+                    <li><label><input type="radio" name="post_q5" value="a"> Robotics</label></li>
+                    <li><label><input type="radio" name="post_q5" value="b"> Machine Learning</label></li>
+                    <li><label><input type="radio" name="post_q5" value="c"> Spell Checking</label></li>
+                    <li><label><input type="radio" name="post_q5" value="d"> Coordinate Transformation</label></li>
+                </ul>
+                <div class="quiz-result" id="post_r5"></div>
+            </div>
+            <button class="btn btn-green" onclick="submitQuiz('post')"><i class="fas fa-paper-plane"></i> Submit Posttest</button>
+            <div class="score-box" id="post_score"></div>
+        </div>
+
+        <!-- ════════════════ REFERENCES ════════════════ -->
+        <div class="section-panel" id="panel-references">
+            <div class="panel-title"><i class="fas fa-book-open"></i> References</div>
+            <p class="desc">The following textbooks, documentation, and online resources were referred to during the development of this virtual laboratory.</p>
+            <div class="ref-item">
+                <div class="ref-num">1</div>
+                <div><strong>Kreyszig, E.</strong> — <em>Advanced Engineering Mathematics</em>, 10th Edition. Wiley Publications.<br><small style="color:#7f8c8d;">Chapter 9: Partial Differentiation, Jacobian and Transformations.</small></div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-num">2</div>
+                <div><strong>Grewal, B. S.</strong> — <em>Higher Engineering Mathematics</em>, 44th Edition. Khanna Publishers.<br><small style="color:#7f8c8d;">Unit 4: Multivariable Calculus and Jacobians.</small></div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-num">3</div>
+                <div><strong>Thomas, G. B., Weir, M. D., and Hass, J.</strong> — <em>Thomas' Calculus</em>, 13th Edition. Pearson Education.<br><small style="color:#7f8c8d;">Chapter 14: Partial Derivatives.</small></div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-num">4</div>
+                <div><strong>SymPy Development Team</strong> — <em>SymPy Documentation</em>.<br><a href="https://docs.sympy.org" target="_blank">https://docs.sympy.org</a><br><small style="color:#7f8c8d;">Official documentation for symbolic mathematics in Python.</small></div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-num">5</div>
+                <div><strong>Flask Documentation</strong> — <em>Flask Web Framework</em>.<br><a href="https://flask.palletsprojects.com" target="_blank">https://flask.palletsprojects.com</a><br><small style="color:#7f8c8d;">Python micro web framework used for backend development.</small></div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-num">6</div>
+                <div><strong>NPTEL</strong> — <em>Engineering Mathematics Online Course</em>.<br><a href="https://nptel.ac.in" target="_blank">https://nptel.ac.in</a><br><small style="color:#7f8c8d;">Course material on Multivariable Calculus and Jacobian Transformations.</small></div>
+            </div>
+            <div class="ref-item">
+                <div class="ref-num">7</div>
+                <div><strong>Department of Applied Sciences &amp; Humanities, PCCOE</strong><br><em>Lecture Notes on Multivariate Calculus</em>, Academic Year 2025–26.<br><small style="color:#7f8c8d;">Internal course material provided by the department.</small></div>
+            </div>
+        </div>
+
+        <!-- ════════════════ CONTRIBUTORS ════════════════ -->
+        <div class="section-panel" id="panel-contributors">
+            <div class="panel-title"><i class="fas fa-users"></i> Contributors</div>
+            <p class="desc">This virtual laboratory was designed and developed by the following students as part of the Multivariate Calculus Project, under the Department of Applied Sciences &amp; Humanities, Pimpri Chinchwad College of Engineering.</p>
+            <div class="contributors-grid">
+                <div class="contributor-card">
+                    <div class="contributor-avatar">RK</div>
+                    <h4>Radha Kaushal Kothavale</h4>
+                    <div class="prn">PRN: 125B1G142</div>
+                    <div class="role">Frontend Developer</div>
+                </div>
+                <div class="contributor-card">
+                    <div class="contributor-avatar">SS</div>
+                    <h4>Samruddhi Kailas Sangale</h4>
+                    <div class="prn">PRN: 125B1G224</div>
+                    <div class="role">Content &amp; Theory</div>
+                </div>
+                <div class="contributor-card">
+                    <div class="contributor-avatar">IT</div>
+                    <h4>Ishaan Mangesh Tilve</h4>
+                    <div class="prn">PRN: 125B1G223</div>
+                    <div class="role">Simulation Logic</div>
+                </div>
+                <div class="guide-card">
+                    <div class="guide-avatar"><i class="fas fa-user-tie"></i></div>
+                    <h4>Mr. Ganesh Tarte</h4>
+                    <div class="role" style="margin-bottom:6px;">Project Guide</div>
+                    <div class="role">Department of Applied Sciences &amp; Humanities, PCCOE</div>
+                </div>
+            </div>
+            <div class="highlight-box" style="margin-top:26px;">
+                <strong>&#127979; Institution:</strong> Pimpri Chinchwad College of Engineering (PCCOE) &nbsp;|&nbsp;
+                <strong>&#128218; Department:</strong> Applied Sciences &amp; Humanities &nbsp;|&nbsp;
+                <strong>&#128218; Subject:</strong> Multivariate Calculus &nbsp;|&nbsp;
+                <strong>&#128197; Semester:</strong> II
+            </div>
+        </div>
+
+        <!-- ════════════════ FEEDBACK ════════════════ -->
+        <div class="section-panel" id="panel-feedback">
+            <div class="panel-title"><i class="fas fa-comment-dots"></i> Feedback</div>
+
+            <div class="feedback-intro">
+                <div class="feedback-intro-icon"><i class="fas fa-lightbulb"></i></div>
+                <div class="feedback-intro-text">
+                    <h4>Help us improve this Virtual Lab</h4>
+                    <p>Your honest feedback helps the team refine this experiment for future students. All responses are anonymous and take less than 2 minutes.</p>
+                </div>
+            </div>
+
+            <!-- Form (hidden after submit) -->
+            <div id="feedback-form-wrapper">
+
+                <!-- 1. Overall Star Rating -->
+                <div class="rating-section">
+                    <h4><i class="fas fa-star"></i> Overall Experience</h4>
+                    <div class="star-group" id="overall-stars">
+                        <input type="radio" id="s5" name="overall" value="5"><label for="s5" title="Excellent">★</label>
+                        <input type="radio" id="s4" name="overall" value="4"><label for="s4" title="Good">★</label>
+                        <input type="radio" id="s3" name="overall" value="3"><label for="s3" title="Average">★</label>
+                        <input type="radio" id="s2" name="overall" value="2"><label for="s2" title="Poor">★</label>
+                        <input type="radio" id="s1" name="overall" value="1"><label for="s1" title="Very Poor">★</label>
+                    </div>
+                    <div class="star-hint" id="star-hint">Click a star to rate</div>
+                </div>
+
+                <!-- 2. Section-wise Ratings -->
+                <div class="rating-section">
+                    <h4><i class="fas fa-chart-bar"></i> Rate Individual Sections</h4>
+                    <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap:14px; margin-top:8px;">
+                        <div class="input-group" style="margin-bottom:0;">
+                            <label>Theory Content</label>
+                            <select id="rate-theory">
+                                <option value="">-- Select --</option>
+                                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                                <option value="4">⭐⭐⭐⭐ Good</option>
+                                <option value="3">⭐⭐⭐ Average</option>
+                                <option value="2">⭐⭐ Poor</option>
+                                <option value="1">⭐ Very Poor</option>
+                            </select>
+                        </div>
+                        <div class="input-group" style="margin-bottom:0;">
+                            <label>Simulation Tool</label>
+                            <select id="rate-sim">
+                                <option value="">-- Select --</option>
+                                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                                <option value="4">⭐⭐⭐⭐ Good</option>
+                                <option value="3">⭐⭐⭐ Average</option>
+                                <option value="2">⭐⭐ Poor</option>
+                                <option value="1">⭐ Very Poor</option>
+                            </select>
+                        </div>
+                        <div class="input-group" style="margin-bottom:0;">
+                            <label>Quiz Questions</label>
+                            <select id="rate-quiz">
+                                <option value="">-- Select --</option>
+                                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                                <option value="4">⭐⭐⭐⭐ Good</option>
+                                <option value="3">⭐⭐⭐ Average</option>
+                                <option value="2">⭐⭐ Poor</option>
+                                <option value="1">⭐ Very Poor</option>
+                            </select>
+                        </div>
+                        <div class="input-group" style="margin-bottom:0;">
+                            <label>UI &amp; Navigation</label>
+                            <select id="rate-ui">
+                                <option value="">-- Select --</option>
+                                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                                <option value="4">⭐⭐⭐⭐ Good</option>
+                                <option value="3">⭐⭐⭐ Average</option>
+                                <option value="2">⭐⭐ Poor</option>
+                                <option value="1">⭐ Very Poor</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Difficulty Level -->
+                <div class="rating-section">
+                    <h4><i class="fas fa-tachometer-alt"></i> How would you rate the difficulty level?</h4>
+                    <div class="difficulty-pills">
+                        <button class="diff-pill" onclick="selectDiff(this,'too-easy')">😴 Too Easy</button>
+                        <button class="diff-pill" onclick="selectDiff(this,'just-right')">✅ Just Right</button>
+                        <button class="diff-pill" onclick="selectDiff(this,'challenging')">🔥 Challenging</button>
+                        <button class="diff-pill" onclick="selectDiff(this,'too-hard')">😅 Too Hard</button>
+                    </div>
+                    <input type="hidden" id="difficulty-val" value="">
+                </div>
+
+                <!-- 4. Most Helpful -->
+                <div class="rating-section">
+                    <h4><i class="fas fa-thumbs-up"></i> What did you find most helpful? <span style="font-weight:400;color:#7f8c8d;">(select all that apply)</span></h4>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" value="step-by-step"><span>Step-by-step derivation</span></label>
+                        <label><input type="checkbox" value="presets"><span>Quick presets in simulation</span></label>
+                        <label><input type="checkbox" value="theory"><span>Clear theory explanation</span></label>
+                        <label><input type="checkbox" value="quizzes"><span>Pre &amp; Post quizzes</span></label>
+                        <label><input type="checkbox" value="ui"><span>Clean &amp; easy interface</span></label>
+                        <label><input type="checkbox" value="examples"><span>Worked examples</span></label>
+                    </div>
+                </div>
+
+                <!-- 5. Suggestions -->
+                <div class="rating-section">
+                    <h4><i class="fas fa-pen"></i> Suggestions for Improvement <span style="font-weight:400;color:#7f8c8d;">(optional)</span></h4>
+                    <div class="input-group" style="margin-bottom:0;">
+                        <textarea id="suggestions" placeholder="e.g. Add graphical visualization, more 3D examples, numerical evaluation at a point..."></textarea>
+                    </div>
+                </div>
+
+                <!-- 6. Recommend -->
+                <div class="rating-section">
+                    <h4><i class="fas fa-share-alt"></i> Would you recommend this lab to classmates?</h4>
+                    <div class="difficulty-pills" id="recommend-pills">
+                        <button class="diff-pill" onclick="selectRecommend(this,'yes')">👍 Yes, definitely</button>
+                        <button class="diff-pill" onclick="selectRecommend(this,'maybe')">🤔 Maybe</button>
+                        <button class="diff-pill" onclick="selectRecommend(this,'no')">👎 No</button>
+                    </div>
+                    <input type="hidden" id="recommend-val" value="">
+                </div>
+
+                <!-- 7. Optional Name / PRN -->
+                <div class="rating-section">
+                    <h4><i class="fas fa-user"></i> Your Name &amp; PRN <span style="font-weight:400;color:#7f8c8d;">(optional)</span></h4>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                        <div class="input-group" style="margin-bottom:0;">
+                            <label>Full Name</label>
+                            <input type="text" id="fb-name" placeholder="e.g. Arjun Sharma">
+                        </div>
+                        <div class="input-group" style="margin-bottom:0;">
+                            <label>PRN</label>
+                            <input type="text" id="fb-prn" placeholder="e.g. 125B1G999">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+                    <button class="btn btn-green" onclick="submitFeedback()">
+                        <i class="fas fa-paper-plane"></i> Submit Feedback
+                    </button>
+                    <button class="btn" style="background:linear-gradient(to right,#7f8c8d,#6c757d);" onclick="resetFeedback()">
+                        <i class="fas fa-redo"></i> Reset Form
+                    </button>
+                </div>
+
+                <div id="fb-error"></div>
+
+            </div><!-- /feedback-form-wrapper -->
+
+            <!-- Success State -->
+            <div class="feedback-success" id="feedback-success">
+                <div class="success-icon"><i class="fas fa-check"></i></div>
+                <h3>Thank you for your feedback!</h3>
+                <p>Your response has been recorded. It will help improve this Virtual Lab for future students.</p>
+                <div class="feedback-tags" id="feedback-summary-tags"></div>
+                <button class="btn" style="margin-top:22px;" onclick="showFeedbackForm()">
+                    <i class="fas fa-redo"></i> Submit Another Response
+                </button>
+            </div>
+
+            <!-- Live Session Stats -->
+            <div class="feedback-stats">
+                <div class="stat-card">
+                    <span class="stat-num" id="stat-responses">0</span>
+                    <div class="stat-label">Responses this session</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num" id="stat-avg">—</span>
+                    <div class="stat-label">Average rating</div>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-num" id="stat-recommend">—</span>
+                    <div class="stat-label">Would recommend</div>
+                </div>
+            </div>
+        </div>
+        <!-- /FEEDBACK -->
+
+    </main>
+</div>
+
+<!-- ═══════════════════════════════ FOOTER ═══════════════════════════════ -->
+<footer>
+    <div class="container">
+        <p>Virtual Labs &copy; 2025 | Applied Sciences &amp; Humanities Department |
+            <span class="footer-logo">Pimpri Chinchwad College of Engineering</span>
+        </p>
+    </div>
+</footer>
+
+<!-- ═══════════════════════════════ SCRIPTS ═══════════════════════════════ -->
+<script>
+    /* ─────────────── Navigation ─────────────── */
+    function switchSection(name, navEl, cardEl) {
+        document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById('panel-' + name).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+        if (navEl) navEl.classList.add('active');
+        else {
+            document.querySelectorAll('.nav-item').forEach(n => {
+                if (n.textContent.trim().toLowerCase().includes(name)) n.classList.add('active');
+            });
+        }
+        document.querySelectorAll('.section-card').forEach(c => c.classList.remove('active'));
+        if (cardEl) cardEl.classList.add('active');
+        else { var c = document.getElementById('card-' + name); if (c) c.classList.add('active'); }
+    }
+
+    /* ─────────────── Build Inputs ─────────────── */
+    function buildInputs() {
+        var n = parseInt(document.getElementById('fn-count').value);
+        var vars = n === 2 ? 'x,y' : 'x,y,z';
+        document.getElementById('variables').value = vars;
+        var html = '<div class="fn-row">';
+        for (var i = 1; i <= n; i++) {
+            html += '<div class="input-group"><label>f' + i + '(' + vars + ')</label><input type="text" id="fn' + i + '" placeholder="e.g. x*y"></div>';
+        }
+        html += '</div>';
+        document.getElementById('fn-inputs').innerHTML = html;
+    }
+    buildInputs();
+
+    /* ─────────────── Presets ─────────────── */
+    var presets = {
+        basic:  { n: 2, fns: ['x*y', 'x**2 + y'],                          vars: 'x,y' },
+        polar:  { n: 2, fns: ['r*cos(t)', 'r*sin(t)'],                      vars: 'r,t' },
+        linear: { n: 2, fns: ['3*x + 2*y', 'x - y'],                        vars: 'x,y' },
+        trig:   { n: 2, fns: ['sin(x)*cos(y)', 'x**2*sin(y)'],              vars: 'x,y' },
+        cubic:  { n: 3, fns: ['x**3 + y*z', 'y**2 - x*z', 'z**3 + x*y'],   vars: 'x,y,z' }
+    };
+
+    function loadPreset(key) {
+        var p = presets[key];
+        document.getElementById('fn-count').value = p.n;
+        buildInputs();
+        document.getElementById('variables').value = p.vars;
+        for (var i = 0; i < p.fns.length; i++) {
+            var el = document.getElementById('fn' + (i + 1));
+            if (el) el.value = p.fns[i];
+        }
+    }
+
+    /* ─────────────── Symbolic Differentiation ─────────────── */
+    function symbolicDiff(expr, variable) {
+        expr = expr.trim();
+        var parts = splitTopLevel(expr, ['+', '-']);
+        if (parts.length > 1) {
+            return parts.map(function(p) { return symbolicDiff(p.expr, variable); })
+                        .join(' + ').replace(/\+ -/g, '- ').replace(/\+-/g, '- ');
+        }
+        var factors = splitMult(expr);
+        if (factors.length > 1) {
+            var result = [];
+            for (var i = 0; i < factors.length; i++) {
+                var term = [];
+                for (var j = 0; j < factors.length; j++) {
+                    if (i === j) term.push(symbolicDiff(factors[j], variable));
+                    else         term.push(factors[j]);
+                }
+                result.push(term.join('·'));
+            }
+            return result.join(' + ');
+        }
+        var powMatch = expr.match(/^([a-zA-Z_]\w*)\*\*(\-?\d+(\.\d+)?)$/);
+        if (powMatch) {
+            var base = powMatch[1], n = parseFloat(powMatch[2]);
+            if (base === variable) return (n === 2) ? (2 + base) : (n + base + '**' + (n - 1));
+            return '0';
+        }
+        var sin = expr.match(/^sin\((.+)\)$/);
+        if (sin) { var inner = sin[1]; return 'cos(' + inner + ')·(' + symbolicDiff(inner, variable) + ')'; }
+        var cos = expr.match(/^cos\((.+)\)$/);
+        if (cos) { var inner2 = cos[1]; return '-sin(' + inner2 + ')·(' + symbolicDiff(inner2, variable) + ')'; }
+        var tan = expr.match(/^tan\((.+)\)$/);
+        if (tan) { var inner3 = tan[1]; return 'sec²(' + inner3 + ')·(' + symbolicDiff(inner3, variable) + ')'; }
+        var expM = expr.match(/^exp\((.+)\)$/) || expr.match(/^e\^\((.+)\)$/) || expr.match(/^e\*\*\((.+)\)$/);
+        if (expM) { var inner4 = expM[1]; return 'e^(' + inner4 + ')·(' + symbolicDiff(inner4, variable) + ')'; }
+        var logM = expr.match(/^log\((.+)\)$/) || expr.match(/^ln\((.+)\)$/);
+        if (logM) { var inner5 = logM[1]; return '(' + symbolicDiff(inner5, variable) + ')/(' + inner5 + ')'; }
+        var constVar = expr.match(/^(\-?\d+(\.\d+)?)\*([a-zA-Z_]\w*)$/);
+        if (constVar) { if (constVar[3] === variable) return constVar[1]; return '0'; }
+        if (expr === variable) return '1';
+        if (/^\-?\d+(\.\d+)?$/.test(expr)) return '0';
+        if (/^[a-zA-Z_]\w*$/.test(expr)) return (expr === variable) ? '1' : '0';
+        return 'd(' + expr + ')/d' + variable;
+    }
+
+    function splitTopLevel(expr, ops) {
+        var depth = 0, parts = [], cur = '', lastOp = '+';
+        for (var i = 0; i < expr.length; i++) {
+            var c = expr[i];
+            if (c === '(' || c === '[') depth++;
+            else if (c === ')' || c === ']') depth--;
+            else if (depth === 0 && ops.indexOf(c) !== -1 && i > 0) {
+                parts.push({ expr: cur.trim(), op: lastOp });
+                cur = ''; lastOp = c; continue;
+            }
+            cur += c;
+        }
+        if (cur.trim()) parts.push({ expr: cur.trim(), op: lastOp });
+        if (parts.length === 1) return [];
+        var out = [];
+        for (var k = 0; k < parts.length; k++) {
+            var e = (parts[k].op === '-' && k > 0) ? '-' + parts[k].expr : parts[k].expr;
+            out.push({ expr: e, op: parts[k].op });
+        }
+        return out;
+    }
+
+    function splitMult(expr) {
+        var depth = 0, parts = [], cur = '';
+        for (var i = 0; i < expr.length; i++) {
+            var c = expr[i];
+            if (c === '(' || c === '[') depth++;
+            else if (c === ')' || c === ']') depth--;
+            else if (depth === 0 && c === '*' && expr[i+1] !== '*' && (i === 0 || expr[i-1] !== '*')) {
+                if (cur.trim()) parts.push(cur.trim());
+                cur = ''; continue;
+            }
+            cur += c;
+        }
+        if (cur.trim()) parts.push(cur.trim());
+        return parts.length > 1 ? parts : [];
+    }
+
+    function simplify(expr) {
+        return expr.replace(/·\(1\)/g, '').replace(/·1\b/g, '').replace(/\b1·/g, '')
+                   .replace(/·\(0\)/g, '').replace(/\b0·/g, '0').replace(/\+ 0\b/g, '').replace(/\b0 \+/g, '')
+                   .trim() || '0';
+    }
+
+    /* ─────────────── Compute Jacobian ─────────────── */
+    function computeJacobian() {
+        var n = parseInt(document.getElementById('fn-count').value);
+        var varsStr = document.getElementById('variables').value.trim();
+        var vars = varsStr.split(',').map(function(v) { return v.trim(); });
+        var fns = [];
+        for (var i = 1; i <= n; i++) {
+            var el = document.getElementById('fn' + i);
+            if (!el || !el.value.trim()) { alert('Please fill in all function fields (f' + i + ').'); return; }
+            fns.push(el.value.trim());
+        }
+        if (vars.length !== n) { alert('Number of variables must match number of functions (' + n + ').'); return; }
+
+        var J = [], allSteps = [];
+        for (var fi = 0; fi < fns.length; fi++) {
+            var row = [];
+            for (var vi = 0; vi < vars.length; vi++) {
+                var raw  = symbolicDiff(fns[fi], vars[vi]);
+                var simp = simplify(raw);
+                row.push(simp);
+                allSteps.push({ fn: 'f' + (fi + 1) + '(' + vars.join(',') + ') = ' + fns[fi], var: vars[vi], res: simp });
+            }
+            J.push(row);
+        }
+
+        var matHtml = '<table class="matrix-table"><tr><td style="color:#3498db;font-size:28px;border:none;padding:0 6px;">⌈</td>';
+        matHtml += '<td style="padding:0;border:none;"><table class="matrix-table">';
+        for (var r = 0; r < J.length; r++) {
+            matHtml += '<tr>';
+            for (var c2 = 0; c2 < J[r].length; c2++) matHtml += '<td>' + J[r][c2] + '</td>';
+            matHtml += '</tr>';
+        }
+        matHtml += '</table></td><td style="color:#3498db;font-size:28px;border:none;padding:0 6px;">⌉</td></tr></table>';
+
+        var stepsHtml = '';
+        allSteps.forEach(function(s) {
+            stepsHtml += '<div class="step-item"><span class="step-label">∂(' + s.fn.split('=')[1].trim() + ') / ∂' + s.var + '</span>' + s.res + '</div>';
+        });
+
+        var detHtml = '';
+        if (n === 2) {
+            var det = '(' + J[0][0] + ')(' + J[1][1] + ') − (' + J[0][1] + ')(' + J[1][0] + ')';
+            detHtml = '<strong style="color:#3498db;">det(J)</strong> = ' + det;
+        } else if (n === 3) {
+            detHtml = '<strong style="color:#3498db;">det(J)</strong> = expanded by cofactor expansion along Row 1';
+        }
+
+        document.getElementById('jacobian-matrix').innerHTML = matHtml;
+        document.getElementById('steps-box').innerHTML = stepsHtml;
+        document.getElementById('det-display').innerHTML = detHtml;
+        document.getElementById('result-box').style.display = 'block';
+        document.getElementById('result-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearAll() { buildInputs(); document.getElementById('result-box').style.display = 'none'; }
+
+    /* ─────────────── Quiz Logic ─────────────── */
+    var answers = {
+        pre:  { q1:'b', q2:'c', q3:'c', q4:'a', q5:'c' },
+        post: { q1:'b', q2:'c', q3:'b', q4:'a', q5:'c' }
+    };
+    var explanations = {
+        pre: {
+            q1: 'The Jacobian consists of first-order partial derivatives.',
+            q2: '∂(x² + xy)/∂y = x (treating x as constant).',
+            q3: 'det(J) = 0 means the transformation is singular — not locally invertible.',
+            q4: 'J = [[∂(xy)/∂x, ∂(xy)/∂y],[∂(x²+y)/∂x, ∂(x²+y)/∂y]] = [[y,x],[2x,1]].',
+            q5: 'F:ℝ²→ℝ² means 2 functions, 2 variables → 2×2 matrix.'
+        },
+        post: {
+            q1: '∂(x²y)/∂x = 2xy.',
+            q2: 'det(J) for polar = r·cos²(θ) + r·sin²(θ) = r.',
+            q3: '|det(J)| = 3 is the area scale; negative sign indicates orientation reversal.',
+            q4: '∂(e^x·sin(y))/∂y = e^x·cos(y).',
+            q5: 'Spell checking is a linguistic/NLP task, not related to Jacobians.'
+        }
+    };
+
+    function submitQuiz(prefix) {
+        var total = 5, correct = 0;
+        for (var i = 1; i <= total; i++) {
+            var selected = document.querySelector('input[name="' + prefix + '_q' + i + '"]:checked');
+            var resultEl = document.getElementById(prefix + '_r' + i);
+            if (!selected) {
+                resultEl.textContent = '⚠ Please select an answer.';
+                resultEl.className = 'quiz-result wrong';
+                resultEl.style.display = 'block';
+                continue;
+            }
+            var isCorrect = selected.value === answers[prefix]['q' + i];
+            if (isCorrect) correct++;
+            resultEl.textContent = isCorrect
+                ? '✔ Correct! ' + explanations[prefix]['q' + i]
+                : '✘ Incorrect. ' + explanations[prefix]['q' + i];
+            resultEl.className = 'quiz-result ' + (isCorrect ? 'correct' : 'wrong');
+            resultEl.style.display = 'block';
+        }
+        var scoreEl = document.getElementById(prefix + '_score');
+        scoreEl.style.display = 'block';
+        var pct = Math.round((correct / total) * 100);
+        scoreEl.innerHTML = '<h3>' + correct + ' / ' + total + ' (' + pct + '%)</h3>' +
+            '<p>' + (pct >= 80 ? '🎉 Excellent work! You are well prepared.'
+                   : pct >= 60 ? '👍 Good effort! Review the theory section.'
+                   :             '📖 Please revisit the Theory before proceeding.') + '</p>';
+        if (pct < 80) scoreEl.style.background = 'linear-gradient(135deg,#e67e22,#d35400)';
+    }
+
+    /* ─────────────── Feedback Logic ─────────────── */
+    var feedbackData = { responses: 0, totalRating: 0, recommends: 0 };
+    var selectedDifficulty = '';
+    var selectedRecommend  = '';
+
+    var starLabels = { '1':'Very Poor', '2':'Poor', '3':'Average', '4':'Good', '5':'Excellent' };
+
+    document.querySelectorAll('.star-group input[type="radio"]').forEach(function(inp) {
+        inp.addEventListener('change', function() {
+            document.getElementById('star-hint').textContent = '⭐ ' + starLabels[this.value];
+        });
+    });
+
+    function selectDiff(el, val) {
+        selectedDifficulty = val;
+        document.getElementById('difficulty-val').value = val;
+        el.closest('.difficulty-pills').querySelectorAll('.diff-pill').forEach(function(b) { b.classList.remove('selected-pill'); });
+        el.classList.add('selected-pill');
+    }
+
+    function selectRecommend(el, val) {
+        selectedRecommend = val;
+        document.getElementById('recommend-val').value = val;
+        document.getElementById('recommend-pills').querySelectorAll('.diff-pill').forEach(function(b) { b.classList.remove('selected-pill'); });
+        el.classList.add('selected-pill');
+    }
+
+    function submitFeedback() {
+        var errEl = document.getElementById('fb-error');
+        errEl.style.display = 'none';
+
+        var overallRating = document.querySelector('input[name="overall"]:checked');
+        if (!overallRating) {
+            errEl.textContent = '⚠ Please give an overall star rating before submitting.';
+            errEl.style.display = 'block';
+            errEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            return;
+        }
+
+        var rating = parseInt(overallRating.value);
+
+        // Update session stats
+        feedbackData.responses++;
+        feedbackData.totalRating += rating;
+        if (selectedRecommend === 'yes') feedbackData.recommends++;
+
+        document.getElementById('stat-responses').textContent = feedbackData.responses;
+        document.getElementById('stat-avg').textContent = (feedbackData.totalRating / feedbackData.responses).toFixed(1) + ' ★';
+        var recPct = Math.round((feedbackData.recommends / feedbackData.responses) * 100);
+        document.getElementById('stat-recommend').textContent = recPct + '%';
+
+        // Build summary tags
+        var tags = [];
+        tags.push(starLabels[rating] + ' (' + rating + '/5 ★)');
+        if (selectedDifficulty) tags.push('Difficulty: ' + selectedDifficulty.replace('-', ' '));
+        if (selectedRecommend)  tags.push('Recommend: ' + selectedRecommend);
+
+        var helpful = [];
+        document.querySelectorAll('.checkbox-group input[type="checkbox"]:checked').forEach(function(cb) {
+            helpful.push(cb.nextElementSibling.textContent);
+        });
+        if (helpful.length) tags.push(helpful.length + ' helpful aspect(s) noted');
+
+        var theory = document.getElementById('rate-theory').value;
+        var sim    = document.getElementById('rate-sim').value;
+        var ratingNames = ['','Very Poor','Poor','Average','Good','Excellent'];
+        if (theory) tags.push('Theory: ' + ratingNames[parseInt(theory)]);
+        if (sim)    tags.push('Simulation: ' + ratingNames[parseInt(sim)]);
+
+        document.getElementById('feedback-summary-tags').innerHTML =
+            tags.map(function(t) { return '<span class="feedback-tag">' + t + '</span>'; }).join('');
+
+        // Switch to success view
+        document.getElementById('feedback-form-wrapper').style.display = 'none';
+        document.getElementById('feedback-success').style.display = 'block';
+        document.getElementById('feedback-success').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function resetFeedback() {
+        document.querySelectorAll('input[name="overall"]').forEach(function(r) { r.checked = false; });
+        document.getElementById('star-hint').textContent = 'Click a star to rate';
+        ['rate-theory','rate-sim','rate-quiz','rate-ui'].forEach(function(id) {
+            document.getElementById(id).value = '';
+        });
+        document.querySelectorAll('.difficulty-pills .diff-pill').forEach(function(b) { b.classList.remove('selected-pill'); });
+        document.querySelectorAll('.checkbox-group input[type="checkbox"]').forEach(function(cb) { cb.checked = false; });
+        document.getElementById('suggestions').value = '';
+        document.getElementById('fb-name').value = '';
+        document.getElementById('fb-prn').value = '';
+        document.getElementById('difficulty-val').value = '';
+        document.getElementById('recommend-val').value = '';
+        document.getElementById('fb-error').style.display = 'none';
+        selectedDifficulty = '';
+        selectedRecommend  = '';
+    }
+
+    function showFeedbackForm() {
+        resetFeedback();
+        document.getElementById('feedback-success').style.display = 'none';
+        document.getElementById('feedback-form-wrapper').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
